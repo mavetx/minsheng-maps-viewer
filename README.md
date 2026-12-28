@@ -16,4 +16,6 @@ I pull out the data from [https://gissrv4.sinica.edu.tw/gis/taipei.aspx] and fou
 Also, I am interested in the following two coordinates.
 
 - 台北市松山區東榮里 (25.06042190000001,121.557694)
-- 台北市松山區東榮里 (25.057830000000017,121.5644722)
+- 台北市松山區富泰里 (25.057830000000017,121.5644722)
+
+The current repo is served as a GitHub Pages at [https://mavetx.github.io/minsheng-maps-viewer/index.html]
