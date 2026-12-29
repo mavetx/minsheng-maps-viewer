@@ -127,6 +127,7 @@
     min-height: 0;
     overflow: auto;
   }
+  .frame { touch-action: pan-x pan-y; } /* native pinch is replaced by our own pinch-zoom */
   .frame.zoomed { cursor: grab; }
   .frame.dragging { cursor: grabbing; user-select: none; }
   /* All images are 3440x1440; a fixed aspect-ratio box keeps every one identical in size. */
@@ -141,6 +142,21 @@
     display: block;
     border-radius: 3px;
     background: #fff;
+  }
+
+  /* Phones / narrow windows: let the page scroll so nothing gets squeezed out of view. */
+  @media (max-width: 720px) {
+    body { height: auto; min-height: 100dvh; overflow: auto; }
+    header { padding: 10px 14px; }
+    main { flex: none; padding: 10px 10px 14px; gap: 10px; }
+    .row { gap: 6px; align-items: flex-start; flex-direction: column; }
+    .row-label { min-width: 0; }
+    .option span { padding: 9px 14px; }
+    .viewer { flex: none; }
+    .bar { flex-direction: column-reverse; align-items: stretch; gap: 8px; }
+    .zoom { justify-content: center; }
+    .zoom button { min-width: 44px; height: 44px; font-size: 1.1rem; }
+    .frame { flex: none; min-height: 30dvh; max-height: 65dvh; }
   }
 </style>
 </head>
@@ -286,6 +302,19 @@
     frame.scrollTop = drag.t - (e.clientY - drag.y);
   });
   window.addEventListener("mouseup", () => { drag = null; frame.classList.remove("dragging"); });
+  // Two-finger pinch on touch screens.
+  let pinch = null;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  frame.addEventListener("touchstart", e => {
+    if (e.touches.length === 2) pinch = { d: dist(e.touches), z: zoom };
+  }, { passive: true });
+  frame.addEventListener("touchmove", e => {
+    if (!pinch || e.touches.length !== 2) return;
+    e.preventDefault();
+    const t = e.touches;
+    setZoom(pinch.z * dist(t) / pinch.d, (t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2);
+  }, { passive: false });
+  frame.addEventListener("touchend", e => { if (e.touches.length < 2) pinch = null; });
   frame.addEventListener("dblclick", () => setZoom(zoom > 1 ? 1 : 2.5));
 </script>
 </body>
